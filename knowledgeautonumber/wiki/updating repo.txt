@@ -18,16 +18,20 @@ Never move, delete or reuse a tag that has been published.
      git tag -a v1.3.0 -m "Knowledge AutoNumber 1.3.0" <commit>
      git push origin v1.3.0
 
-4. Build the archives from the tag:
-     git archive --format=tar v1.3.0 knowledgeautonumber | bzip2 -9 > knowledgeautonumber.tar.bz2
-     git archive --format=zip -9 -o knowledgeautonumber.zip v1.3.0 knowledgeautonumber
-   The archives must contain the knowledgeautonumber folder at their top level: GLPI extracts them into
-   plugins/ or marketplace/ and expects knowledgeautonumber/setup.php.
-   Do not use GitHub's "Download ZIP" or "Source code" archives: they contain the whole repository in a
-   GLPI_knowlegde_base_number_plugin-main folder, which GLPI cannot install.
+4. Build the archives from the tag (needs Git and Python 3; on Windows use "py" instead of "python"):
+     python tools/build-release.py v1.3.0
+   This writes dist/v1.3.0/knowledgeautonumber.tar.bz2 and dist/v1.3.0/knowledgeautonumber.zip, and
+   first checks that setup.php says 1.3.0 and that knowledgeautonumber.xml points 1.3.0 at this release.
+   The archives contain the knowledgeautonumber folder at their top level (GLPI extracts them into
+   plugins/ or marketplace/ and expects knowledgeautonumber/setup.php), with files in mode 644 and
+   folders in mode 755, whatever system builds them.
+   Do not use GitHub's "Download ZIP" or "Source code" archives, and do not zip the folder by hand:
+   they can put the plugin in the wrong folder (GLPI then reports "has no install function") or store
+   unsafe permissions such as 666.
 
 5. Create a GitHub release for the tag v1.3.0 (title "Knowledge AutoNumber 1.3.0", notes from
-   CHANGELOG.md) and upload knowledgeautonumber.tar.bz2 and knowledgeautonumber.zip.
+   CHANGELOG.md) and upload the two files from dist/v1.3.0. With the GitHub CLI:
+     gh release create v1.3.0 dist/v1.3.0/knowledgeautonumber.tar.bz2 dist/v1.3.0/knowledgeautonumber.zip --title "Knowledge AutoNumber 1.3.0" --notes-file notes.md
 
 6. Check that the new <download_url> downloads the archive, and that it contains
    knowledgeautonumber/setup.php with the new version number.
@@ -36,4 +40,5 @@ Older releases
 --------------
 - V1 ("V1.0.19"): version 1.0.19. Its knowledgeautonumber.tar.bz2 is an uncompressed tar, so the XML
   points at its knowledgeautonumber.zip.
-- V2: version 1.1.0 in the wrong layout (whole repository). Replaced by the v1.1.0 release.
+- V2: version 1.1.0, the same files as the v1.1.0 release. Its first archive had the wrong layout
+  (the whole repository) and mode 666 files; it was replaced by the v1.1.0 archive (issue #8).
