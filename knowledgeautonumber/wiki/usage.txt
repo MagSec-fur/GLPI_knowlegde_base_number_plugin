@@ -5,7 +5,35 @@
   "Knowledge Item Number" field.
 - Search for an article by number with the "Knowledge Item Number" search criterion.
 
-### Console command
+## Changing the number format
+
+Go to **Setup > Plugins** and click **Knowledge AutoNumber** (or its wrench icon). You need the right to
+update GLPI's setup.
+
+- **Prefix**: any 2 letters or digits, for example `KI`, `CI` or `AF`. It is stored in upper case.
+- **Minimum number of digits**: from 1 to 6. Shorter numbers are padded with zeros; longer numbers keep
+  all their digits (with 3 digits: `CI-007`, `CI-042`, `CI-1230`).
+
+The page shows a preview, for example `KI-0042` → `CI-042`. When you save, **every existing number is
+renamed at once**: only the prefix and the leading zeros change, the number itself stays the same, and
+new articles continue the sequence. Articles created while the format is being changed wait a moment
+and then get a number in the new format.
+
+Text that mentions the old numbers (`KI-0042`) elsewhere, such as article content, tickets, links or
+documents, is not updated. You can switch
+back to the previous format at any time.
+
+From the command line:
+
+```bash
+# Prefix CI, at least 3 digits (-n skips the confirmation)
+php bin/console plugins:knowledgeautonumber:set-format CI --digits=3
+
+# Change only the number of digits
+php bin/console plugins:knowledgeautonumber:set-format --digits=4
+```
+
+## Numbering articles that have no number
 
 Articles created while the plugin was disabled have no number. Number them with:
 
@@ -27,5 +55,6 @@ This command never changes existing numbers and never restarts the sequence.
 - `glpi_plugin_knowledgeautonumber_numbers` links each article to its number. Both the article and
   the number are unique.
 - When an article is deleted permanently, its number is removed and is not reused.
-- Numbers have at least 4 digits: `KI-9999` is followed by `KI-10000`.
+- The prefix and the minimum number of digits are stored with the sequence. Numbers longer than the
+  minimum keep all their digits: `KI-9999` is followed by `KI-10000`.
 - Errors are written to `files/_log/knowledgeautonumber.log`.

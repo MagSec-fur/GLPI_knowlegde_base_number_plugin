@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Pas encore attribué"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Échec de l'installation : %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Le préfixe doit comporter exactement 2 lettres ou chiffres."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "Le nombre minimal de chiffres doit être compris entre %1$d et %2$d."
+
+msgid "The number format is unchanged."
+msgstr "Le format des numéros n'a pas changé."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Format des numéros changé en %1$s. Numéros d'articles renommés : %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Non renommés car ils n'utilisent pas le format du plugin : %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Impossible de changer le format des numéros : %s"
+
+msgid "Number format"
+msgstr "Format des numéros"
+
+msgid "Prefix"
+msgstr "Préfixe"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Deux lettres ou chiffres, par exemple KI, CI ou AF."
+
+msgid "Minimum number of digits"
+msgstr "Nombre minimal de chiffres"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Les numéros plus courts sont complétés par des zéros."
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Next article number"
+msgstr "Numéro du prochain article"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "L'enregistrement renomme les numéros de tous les articles existants (%d). Seuls le préfixe et les zéros initiaux changent : le numéro lui-même reste identique et les nouveaux articles poursuivent la séquence."

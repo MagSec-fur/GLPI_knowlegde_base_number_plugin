@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "لم يتم التعيين بعد"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "فشل التثبيت: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "يجب أن تتكون البادئة من حرفين أو رقمين بالضبط."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "يجب أن يكون الحد الأدنى لعدد الأرقام بين %1$d و %2$d."
+
+msgid "The number format is unchanged."
+msgstr "لم يتغير تنسيق الأرقام."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "تم تغيير تنسيق الأرقام إلى %1$s. أرقام المقالات التي تمت إعادة تسميتها: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "لم تتم إعادة تسميتها لأنها لا تستخدم تنسيق الإضافة: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "تعذر تغيير تنسيق الأرقام: %s"
+
+msgid "Number format"
+msgstr "تنسيق الأرقام"
+
+msgid "Prefix"
+msgstr "البادئة"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "حرفان أو رقمان، على سبيل المثال KI أو CI أو AF."
+
+msgid "Minimum number of digits"
+msgstr "الحد الأدنى لعدد الأرقام"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "تُكمَّل الأرقام الأقصر بالأصفار."
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Next article number"
+msgstr "رقم المقالة التالية"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "يؤدي الحفظ إلى إعادة تسمية أرقام جميع المقالات الموجودة (%d). تتغير البادئة والأصفار البادئة فقط: يبقى الرقم نفسه كما هو، وتستمر المقالات الجديدة في التسلسل."

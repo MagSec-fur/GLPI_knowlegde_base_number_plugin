@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Nog niet toegekend"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Installatie mislukt: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Het voorvoegsel moet uit precies 2 letters of cijfers bestaan."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "Het minimale aantal cijfers moet tussen %1$d en %2$d liggen."
+
+msgid "The number format is unchanged."
+msgstr "De nummerindeling is niet gewijzigd."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Nummerindeling gewijzigd naar %1$s. Hernoemde artikelnummers: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Niet hernoemd omdat ze de indeling van de plugin niet gebruiken: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Kan de nummerindeling niet wijzigen: %s"
+
+msgid "Number format"
+msgstr "Nummerindeling"
+
+msgid "Prefix"
+msgstr "Voorvoegsel"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Twee letters of cijfers, bijvoorbeeld KI, CI of AF."
+
+msgid "Minimum number of digits"
+msgstr "Minimaal aantal cijfers"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Kortere nummers worden aangevuld met nullen."
+
+msgid "Preview"
+msgstr "Voorbeeld"
+
+msgid "Next article number"
+msgstr "Volgend artikelnummer"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "Bij opslaan worden de nummers van alle bestaande artikelen (%d) hernoemd. Alleen het voorvoegsel en de voorloopnullen veranderen: het nummer zelf blijft gelijk en nieuwe artikelen gaan verder met de reeks."

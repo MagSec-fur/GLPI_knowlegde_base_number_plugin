@@ -27,13 +27,16 @@ php bin/console plugin:activate knowledgeautonumber
 
 During installation, existing articles get a number, oldest article first.
 
-## Upgrading from 1.0.x
+## Upgrading
 
 1. Replace the `knowledgeautonumber` directory with the new version.
 2. In **Setup > Plugins**, click **Update** (or run
    `php bin/console plugin:install knowledgeautonumber -u <admin login>`), then enable the plugin again.
 
-The update:
+Updating from 1.1.x keeps every number as it is and adds the number format setting (`KI`, 4 digits by
+default).
+
+Updating from 1.0.x:
 
 - keeps every existing number exactly as it is;
 - numbers the articles that have no number, continuing after the highest existing number;

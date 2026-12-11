@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Non ancora assegnato"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Installazione non riuscita: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Il prefisso deve essere composto esattamente da 2 lettere o cifre."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "Il numero minimo di cifre deve essere compreso tra %1$d e %2$d."
+
+msgid "The number format is unchanged."
+msgstr "Il formato dei numeri non è cambiato."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Formato dei numeri cambiato in %1$s. Numeri degli articoli rinominati: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Non rinominati perché non usano il formato del plugin: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Impossibile cambiare il formato dei numeri: %s"
+
+msgid "Number format"
+msgstr "Formato dei numeri"
+
+msgid "Prefix"
+msgstr "Prefisso"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Due lettere o cifre, ad esempio KI, CI o AF."
+
+msgid "Minimum number of digits"
+msgstr "Numero minimo di cifre"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "I numeri più corti vengono completati con zeri."
+
+msgid "Preview"
+msgstr "Anteprima"
+
+msgid "Next article number"
+msgstr "Numero del prossimo articolo"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "Il salvataggio rinomina i numeri di tutti gli articoli esistenti (%d). Cambiano solo il prefisso e gli zeri iniziali: il numero stesso resta invariato e i nuovi articoli proseguono la sequenza."

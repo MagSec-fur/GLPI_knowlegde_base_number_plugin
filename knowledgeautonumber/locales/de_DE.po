@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Noch nicht vergeben"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Installation fehlgeschlagen: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Das Präfix muss aus genau 2 Buchstaben oder Ziffern bestehen."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "Die Mindestanzahl an Ziffern muss zwischen %1$d und %2$d liegen."
+
+msgid "The number format is unchanged."
+msgstr "Das Nummernformat wurde nicht geändert."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Nummernformat geändert zu %1$s. Umbenannte Artikelnummern: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Nicht umbenannt, da sie nicht das Format des Plugins verwenden: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Das Nummernformat konnte nicht geändert werden: %s"
+
+msgid "Number format"
+msgstr "Nummernformat"
+
+msgid "Prefix"
+msgstr "Präfix"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Zwei Buchstaben oder Ziffern, zum Beispiel KI, CI oder AF."
+
+msgid "Minimum number of digits"
+msgstr "Mindestanzahl an Ziffern"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Kürzere Nummern werden mit Nullen aufgefüllt."
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Next article number"
+msgstr "Nächste Artikelnummer"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "Beim Speichern werden die Nummern aller vorhandenen Artikel (%d) umbenannt. Nur das Präfix und die führenden Nullen ändern sich: Die Nummer selbst bleibt gleich, und neue Artikel setzen die Reihe fort."

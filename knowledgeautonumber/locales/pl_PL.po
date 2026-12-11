@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Jeszcze nie przypisano"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Instalacja nie powiodła się: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Prefiks musi składać się dokładnie z 2 liter lub cyfr."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "Minimalna liczba cyfr musi wynosić od %1$d do %2$d."
+
+msgid "The number format is unchanged."
+msgstr "Format numerów nie został zmieniony."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Zmieniono format numerów na %1$s. Zmienione numery artykułów: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Nie zmieniono, ponieważ nie używają formatu wtyczki: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Nie można zmienić formatu numerów: %s"
+
+msgid "Number format"
+msgstr "Format numerów"
+
+msgid "Prefix"
+msgstr "Prefiks"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Dwie litery lub cyfry, na przykład KI, CI lub AF."
+
+msgid "Minimum number of digits"
+msgstr "Minimalna liczba cyfr"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Krótsze numery są uzupełniane zerami."
+
+msgid "Preview"
+msgstr "Podgląd"
+
+msgid "Next article number"
+msgstr "Numer następnego artykułu"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "Zapisanie zmienia numery wszystkich istniejących artykułów (%d). Zmieniają się tylko prefiks i zera wiodące: sam numer pozostaje taki sam, a nowe artykuły kontynuują sekwencję."

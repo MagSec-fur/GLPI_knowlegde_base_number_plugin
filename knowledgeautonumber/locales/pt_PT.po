@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Ainda não atribuído"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Falha na instalação: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "O prefixo deve ter exatamente 2 letras ou dígitos."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "O número mínimo de dígitos deve estar entre %1$d e %2$d."
+
+msgid "The number format is unchanged."
+msgstr "O formato da numeração não foi alterado."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Formato da numeração alterado para %1$s. Números de artigos renomeados: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Não renomeados porque não usam o formato do plugin: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Não foi possível alterar o formato da numeração: %s"
+
+msgid "Number format"
+msgstr "Formato da numeração"
+
+msgid "Prefix"
+msgstr "Prefixo"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Duas letras ou dígitos, por exemplo KI, CI ou AF."
+
+msgid "Minimum number of digits"
+msgstr "Número mínimo de dígitos"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Os números mais curtos são completados com zeros."
+
+msgid "Preview"
+msgstr "Pré-visualização"
+
+msgid "Next article number"
+msgstr "Número do próximo artigo"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "Ao guardar, os números de todos os artigos existentes (%d) são renomeados. Apenas o prefixo e os zeros à esquerda mudam: o número em si mantém-se e os novos artigos continuam a sequência."

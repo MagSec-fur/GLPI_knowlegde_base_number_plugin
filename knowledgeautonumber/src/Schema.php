@@ -34,17 +34,38 @@ final class Schema
         $sign      = DBConnection::getDefaultPrimaryKeySignOption();
         $options   = "ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC";
 
+        $format_columns = [
+            'prefix' => sprintf("varchar(2) NOT NULL DEFAULT '%s'", Numbering::DEFAULT_PREFIX),
+            'digits' => sprintf('tinyint unsigned NOT NULL DEFAULT %d', Numbering::DEFAULT_DIGITS),
+        ];
+
         if (!$DB->tableExists(Numbering::SEQUENCE_TABLE)) {
             self::query(sprintf(
                 'CREATE TABLE `%s` (
                     `id` int %s NOT NULL,
                     `last_number` int unsigned NOT NULL DEFAULT 0,
+                    `prefix` %s,
+                    `digits` %s,
                     PRIMARY KEY (`id`)
                 ) %s',
                 Numbering::SEQUENCE_TABLE,
                 $sign,
+                $format_columns['prefix'],
+                $format_columns['digits'],
                 $options
             ));
+        } else {
+            // Added in 1.2.0: configurable number format. Existing numbers use the defaults (KI, 4 digits).
+            foreach ($format_columns as $column => $definition) {
+                if (!$DB->fieldExists(Numbering::SEQUENCE_TABLE, $column, false)) {
+                    self::query(sprintf(
+                        'ALTER TABLE `%s` ADD `%s` %s',
+                        Numbering::SEQUENCE_TABLE,
+                        $column,
+                        $definition
+                    ));
+                }
+            }
         }
 
         if (!$DB->tableExists(Numbering::NUMBERS_TABLE)) {
