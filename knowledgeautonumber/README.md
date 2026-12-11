@@ -32,7 +32,9 @@ The plugin directory must be named `knowledgeautonumber`.
 
 ### From a release archive
 
-1. Download the archive from the [releases page](https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/releases).
+1. On the [releases page](https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/releases), open the release of
+   the version you want (for example `v1.2.0`) and download `knowledgeautonumber.tar.bz2` or
+   `knowledgeautonumber.zip`. Do not use GitHub's "Source code" archives: GLPI cannot install them.
 2. Extract it into the `plugins` directory of your GLPI installation, so that you get
    `plugins/knowledgeautonumber/setup.php`.
 3. In GLPI, go to **Setup > Plugins**, install the plugin, then enable it.

@@ -12,6 +12,13 @@
 - Console command `plugins:knowledgeautonumber:set-format <prefix> [--digits=N]`.
 - Translations of the new texts in all 14 languages.
 
+### Changed
+
+- Every version now has its own tag (`v1.1.0`, `v1.2.0`, …) and its own GitHub release with
+  `knowledgeautonumber.tar.bz2` and `knowledgeautonumber.zip`. In the marketplace XML, each version
+  points at its own release. The old `1.0.7` entry, which had no release, is now `1.0.19`, the version
+  in the `V1` release.
+
 ### Fixed
 
 - Two `fill-missing` jobs running at the same time (or a job running during a plugin update) no longer
