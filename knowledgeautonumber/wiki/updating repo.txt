@@ -1,3 +1,39 @@
-1: git tag -d V1
-2: git tag -a V1 [commit hash]
-3: git push origin V1
+Releasing a new version (example: 1.3.0)
+========================================
+
+Every version gets its own tag (v1.3.0) and its own GitHub release.
+Never move, delete or reuse a tag that has been published.
+
+1. Bump the version
+   - knowledgeautonumber/setup.php: PLUGIN_KNOWLEDGEAUTONUMBER_VERSION
+   - knowledgeautonumber/knowledgeautonumber.xml: add a <version> entry at the top of <versions>:
+       <download_url>https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/releases/download/v1.3.0/knowledgeautonumber.tar.bz2</download_url>
+     Leave the older entries as they are: each one keeps pointing at its own release.
+   - CHANGELOG.md: add a section for the version.
+   - If translatable texts changed: update locales/*.po and compile them with msgfmt (see README, Translations).
+
+2. Merge into main.
+
+3. Tag the release commit on main with the version number, and push the tag:
+     git tag -a v1.3.0 -m "Knowledge AutoNumber 1.3.0" <commit>
+     git push origin v1.3.0
+
+4. Build the archives from the tag:
+     git archive --format=tar v1.3.0 knowledgeautonumber | bzip2 -9 > knowledgeautonumber.tar.bz2
+     git archive --format=zip -9 -o knowledgeautonumber.zip v1.3.0 knowledgeautonumber
+   The archives must contain the knowledgeautonumber folder at their top level: GLPI extracts them into
+   plugins/ or marketplace/ and expects knowledgeautonumber/setup.php.
+   Do not use GitHub's "Download ZIP" or "Source code" archives: they contain the whole repository in a
+   GLPI_knowlegde_base_number_plugin-main folder, which GLPI cannot install.
+
+5. Create a GitHub release for the tag v1.3.0 (title "Knowledge AutoNumber 1.3.0", notes from
+   CHANGELOG.md) and upload knowledgeautonumber.tar.bz2 and knowledgeautonumber.zip.
+
+6. Check that the new <download_url> downloads the archive, and that it contains
+   knowledgeautonumber/setup.php with the new version number.
+
+Older releases
+--------------
+- V1 ("V1.0.19"): version 1.0.19. Its knowledgeautonumber.tar.bz2 is an uncompressed tar, so the XML
+  points at its knowledgeautonumber.zip.
+- V2: version 1.1.0 in the wrong layout (whole repository). Replaced by the v1.1.0 release.

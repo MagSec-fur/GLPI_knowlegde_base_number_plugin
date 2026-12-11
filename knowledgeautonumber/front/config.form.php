@@ -1,0 +1,86 @@
+<?php
+
+/**
+ * Knowledge AutoNumber - GLPI plugin
+ *
+ * Settings page: number format (prefix and minimum number of digits).
+ *
+ * @license GPLv3 https://www.gnu.org/licenses/gpl-3.0.html
+ * @link    https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin
+ */
+
+use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Knowledgeautonumber\Numbering;
+
+// Bootstraps GLPI 10. On GLPI 11 the kernel is already booted and this file is a no-op shim.
+include('../../../inc/includes.php');
+
+Session::checkRight('config', UPDATE);
+
+if (!Plugin::isPluginActive('knowledgeautonumber')) {
+    Html::displayNotFoundError();
+}
+
+if (isset($_POST['update'])) {
+    try {
+        $result = Numbering::changeFormat(
+            (string) ($_POST['prefix'] ?? ''),
+            (int) ($_POST['digits'] ?? 0)
+        );
+
+        if ($result['unchanged']) {
+            Session::addMessageAfterRedirect(
+                htmlspecialchars(__('The number format is unchanged.', 'knowledgeautonumber'))
+            );
+        } else {
+            Session::addMessageAfterRedirect(htmlspecialchars(sprintf(
+                __('Number format changed to %1$s. Renamed article numbers: %2$d.', 'knowledgeautonumber'),
+                Numbering::format(1),
+                $result['renamed']
+            )));
+        }
+
+        if (count($result['skipped']) > 0) {
+            Session::addMessageAfterRedirect(
+                htmlspecialchars(sprintf(
+                    __('Not renamed because they do not use the plugin format: %s', 'knowledgeautonumber'),
+                    implode(', ', $result['skipped'])
+                )),
+                false,
+                WARNING
+            );
+        }
+    } catch (InvalidArgumentException $e) {
+        Session::addMessageAfterRedirect(htmlspecialchars($e->getMessage()), false, ERROR);
+    } catch (Throwable $e) {
+        Numbering::log('Changing the number format failed: ' . $e->getMessage());
+        Session::addMessageAfterRedirect(
+            htmlspecialchars(sprintf(
+                __('Unable to change the number format: %s', 'knowledgeautonumber'),
+                $e->getMessage()
+            )),
+            false,
+            ERROR
+        );
+    }
+
+    Html::back();
+}
+
+$format = Numbering::getFormat();
+$next   = max(Numbering::getSequenceValue(), Numbering::getHighestNumber()) + 1;
+
+Html::header('Knowledge AutoNumber', $_SERVER['PHP_SELF'], 'config', 'plugin');
+
+TemplateRenderer::getInstance()->display('@knowledgeautonumber/config.html.twig', [
+    'prefix'      => $format['prefix'],
+    'digits'      => $format['digits'],
+    'min_digits'  => Numbering::MIN_DIGITS,
+    'max_digits'  => Numbering::MAX_DIGITS,
+    'separator'   => Numbering::SEPARATOR,
+    'next_value'  => $next,
+    'next_number' => Numbering::format($next),
+    'count'       => Numbering::countNumbers(),
+]);
+
+Html::footer();

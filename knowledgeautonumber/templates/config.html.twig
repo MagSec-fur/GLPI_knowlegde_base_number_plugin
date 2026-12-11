@@ -1,0 +1,104 @@
+{#
+ # Knowledge AutoNumber - GLPI plugin
+ # Settings page: number format.
+ #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+{% set rand = random() %}
+{% set example_value = 42 %}
+{% set current_example = prefix ~ separator ~ ('%0' ~ digits ~ 'd')|format(example_value) %}
+
+<form method="post" id="plugin-knowledgeautonumber-config-{{ rand }}">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="ti ti-hash me-2"></i>Knowledge AutoNumber
+                <span class="text-muted fw-normal ms-2">{{ __('Number format', 'knowledgeautonumber') }}</span>
+            </h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                {{ fields.textField('prefix', prefix, __('Prefix', 'knowledgeautonumber'), {
+                    rand: rand,
+                    maxlength: 2,
+                    required: true,
+                    input_addclass: 'text-uppercase',
+                    add_field_html: '<div class="text-muted small mt-1">' ~ __('Two letters or digits, for example KI, CI or AF.', 'knowledgeautonumber')|e ~ '</div>',
+                }) }}
+                {{ fields.numberField('digits', digits, __('Minimum number of digits', 'knowledgeautonumber'), {
+                    rand: rand,
+                    min: min_digits,
+                    max: max_digits,
+                    step: 1,
+                    required: true,
+                    add_field_html: '<div class="text-muted small mt-1">' ~ __('Shorter numbers are padded with zeros.', 'knowledgeautonumber')|e ~ '</div>',
+                }) }}
+
+                {% set preview %}
+                    <span class="badge bg-secondary text-white fs-4" data-kbn-example-old>{{ current_example }}</span>
+                    <i class="ti ti-arrow-right mx-2"></i>
+                    <span class="badge bg-blue text-white fs-4" data-kbn-example-new>{{ current_example }}</span>
+                {% endset %}
+                {{ fields.htmlField('', preview, __('Preview', 'knowledgeautonumber')) }}
+
+                {% set next %}
+                    <span class="badge bg-blue text-white fs-4" data-kbn-next>{{ next_number }}</span>
+                {% endset %}
+                {{ fields.htmlField('', next, __('Next article number', 'knowledgeautonumber')) }}
+            </div>
+
+            <div class="alert alert-info d-flex align-items-start mb-0 mt-2" role="alert">
+                <i class="ti ti-info-circle fs-2 me-2"></i>
+                <div>
+                    {{ __('Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence.', 'knowledgeautonumber')|format(count) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex justify-content-end">
+            <button type="submit" name="update" value="1" class="btn btn-primary">
+                <i class="ti ti-device-floppy me-1"></i>{{ _x('button', 'Save') }}
+            </button>
+        </div>
+    </div>
+    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+</form>
+
+<script>
+    (function () {
+        const form = document.getElementById('plugin-knowledgeautonumber-config-{{ rand }}');
+        if (!form) {
+            return;
+        }
+        const prefix_input = form.querySelector('[name="prefix"]');
+        const digits_input = form.querySelector('[name="digits"]');
+        const separator = {{ separator|json_encode|raw }};
+        const example_value = {{ example_value }};
+        const next_value = {{ next_value }};
+        const min_digits = {{ min_digits }};
+        const max_digits = {{ max_digits }};
+
+        const build = (value) => {
+            const prefix = prefix_input.value.trim().toUpperCase() || '??';
+            let digits = parseInt(digits_input.value, 10);
+            if (Number.isNaN(digits)) {
+                digits = min_digits;
+            }
+            digits = Math.min(Math.max(digits, min_digits), max_digits);
+            return prefix + separator + String(value).padStart(digits, '0');
+        };
+        const refresh = () => {
+            form.querySelector('[data-kbn-example-new]').textContent = build(example_value);
+            form.querySelector('[data-kbn-next]').textContent = build(next_value);
+            const valid = /^[A-Za-z0-9]{2}$/.test(prefix_input.value.trim());
+            prefix_input.classList.toggle('is-invalid', !valid);
+        };
+
+        prefix_input.setAttribute('pattern', '[A-Za-z0-9]{2}');
+        prefix_input.setAttribute('minlength', '2');
+        prefix_input.setAttribute('autocomplete', 'off');
+        prefix_input.addEventListener('input', refresh);
+        digits_input.addEventListener('input', refresh);
+    })();
+</script>

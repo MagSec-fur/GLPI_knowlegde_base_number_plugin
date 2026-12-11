@@ -9,7 +9,7 @@
  * @link    https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin
  */
 
-define('PLUGIN_KNOWLEDGEAUTONUMBER_VERSION', '1.1.0');
+define('PLUGIN_KNOWLEDGEAUTONUMBER_VERSION', '1.2.0');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_KNOWLEDGEAUTONUMBER_MIN_GLPI_VERSION', '10.0.0');
@@ -67,6 +67,11 @@ function plugin_init_knowledgeautonumber()
     $PLUGIN_HOOKS['item_purge']['knowledgeautonumber'] = [
         'KnowbaseItem' => 'plugin_knowledgeautonumber_item_purge',
     ];
+
+    // Settings page (number format), linked from Setup > Plugins.
+    if (Session::haveRight('config', UPDATE)) {
+        $PLUGIN_HOOKS['config_page']['knowledgeautonumber'] = 'front/config.form.php';
+    }
 
     // Display only: these hooks never write to the database.
     $PLUGIN_HOOKS['post_item_form']['knowledgeautonumber'] = 'plugin_knowledgeautonumber_post_item_form';

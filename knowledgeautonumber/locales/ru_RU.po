@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Ещё не присвоен"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Ошибка установки: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Префикс должен состоять ровно из 2 букв или цифр."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "Минимальное количество цифр должно быть от %1$d до %2$d."
+
+msgid "The number format is unchanged."
+msgstr "Формат номеров не изменён."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Формат номеров изменён на %1$s. Переименовано номеров статей: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Не переименованы, так как не соответствуют формату плагина: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Не удалось изменить формат номеров: %s"
+
+msgid "Number format"
+msgstr "Формат номеров"
+
+msgid "Prefix"
+msgstr "Префикс"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "Две буквы или цифры, например KI, CI или AF."
+
+msgid "Minimum number of digits"
+msgstr "Минимальное количество цифр"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Более короткие номера дополняются нулями."
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Next article number"
+msgstr "Номер следующей статьи"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "При сохранении номера всех существующих статей (%d) будут переименованы. Меняются только префикс и ведущие нули: сам номер остаётся прежним, а новые статьи продолжают последовательность."

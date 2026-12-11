@@ -1,7 +1,8 @@
 # Knowledge AutoNumber
 
 This GLPI plugin gives every knowledge base article a unique, permanent number in the format
-`KI-0001`, `KI-0002`, …
+`KI-0001`, `KI-0002`, … The prefix and the number of digits can be changed, for example to
+`CI-001` or `AF-001`.
 
 Made by Destiny_fur from MagSec.
 
@@ -14,14 +15,16 @@ Made by Destiny_fur from MagSec.
 - The number is shown above the article content and in the article edit form.
 - "Knowledge Item Number" is available as a search criterion and column in GLPI's search engine
   and in the REST API search.
-- A console command numbers articles that do not have a number yet.
+- The prefix (any 2 letters or digits) and the minimum number of digits can be changed at any time.
+  All existing numbers are renamed at once.
+- Console commands number articles that do not have a number yet and change the number format.
 - Translated into 14 languages.
 
 ## Requirements
 
 | Plugin | GLPI                 | PHP                                              |
 |--------|----------------------|--------------------------------------------------|
-| 1.1.0  | 10.0.x and 11.0.x    | the version required by your GLPI (7.4+ / 8.2+)  |
+| 1.2.0  | 10.0.x and 11.0.x    | the version required by your GLPI (7.4+ / 8.2+)  |
 
 ## Installation
 
@@ -29,7 +32,9 @@ The plugin directory must be named `knowledgeautonumber`.
 
 ### From a release archive
 
-1. Download the archive from the [releases page](https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/releases).
+1. On the [releases page](https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/releases), open the release of
+   the version you want (for example `v1.2.0`) and download `knowledgeautonumber.tar.bz2` or
+   `knowledgeautonumber.zip`. Do not use GitHub's "Source code" archives: GLPI cannot install them.
 2. Extract it into the `plugins` directory of your GLPI installation, so that you get
    `plugins/knowledgeautonumber/setup.php`.
 3. In GLPI, go to **Setup > Plugins**, install the plugin, then enable it.
@@ -52,13 +57,16 @@ php bin/console plugin:activate knowledgeautonumber
 
 During installation, existing articles get a number, oldest article first.
 
-## Upgrading from 1.0.x
+## Upgrading
 
 1. Replace the `knowledgeautonumber` directory with the new version.
 2. In **Setup > Plugins**, click **Update** (or run
    `php bin/console plugin:install knowledgeautonumber -u <admin login>`), then enable the plugin again.
 
-The update:
+Updating from 1.1.x keeps every number as it is and adds the number format setting (`KI`, 4 digits by
+default).
+
+Updating from 1.0.x:
 
 - keeps every existing number exactly as it is;
 - numbers the articles that have no number, continuing after the highest existing number;
@@ -78,7 +86,35 @@ can be deleted after the update.
   "Knowledge Item Number" field.
 - Search for an article by number with the "Knowledge Item Number" search criterion.
 
-### Console command
+## Changing the number format
+
+Go to **Setup > Plugins** and click **Knowledge AutoNumber** (or its wrench icon). You need the right to
+update GLPI's setup.
+
+- **Prefix**: any 2 letters or digits, for example `KI`, `CI` or `AF`. It is stored in upper case.
+- **Minimum number of digits**: from 1 to 6. Shorter numbers are padded with zeros; longer numbers keep
+  all their digits (with 3 digits: `CI-007`, `CI-042`, `CI-1230`).
+
+The page shows a preview, for example `KI-0042` → `CI-042`. When you save, **every existing number is
+renamed at once**: only the prefix and the leading zeros change, the number itself stays the same, and
+new articles continue the sequence. Articles created while the format is being changed wait a moment
+and then get a number in the new format.
+
+Text that mentions the old numbers (`KI-0042`) elsewhere, such as article content, tickets, links or
+documents, is not updated. You can switch
+back to the previous format at any time.
+
+From the command line:
+
+```bash
+# Prefix CI, at least 3 digits (-n skips the confirmation)
+php bin/console plugins:knowledgeautonumber:set-format CI --digits=3
+
+# Change only the number of digits
+php bin/console plugins:knowledgeautonumber:set-format --digits=4
+```
+
+## Numbering articles that have no number
 
 Articles created while the plugin was disabled have no number. Number them with:
 
@@ -100,13 +136,14 @@ This command never changes existing numbers and never restarts the sequence.
 - `glpi_plugin_knowledgeautonumber_numbers` links each article to its number. Both the article and
   the number are unique.
 - When an article is deleted permanently, its number is removed and is not reused.
-- Numbers have at least 4 digits: `KI-9999` is followed by `KI-10000`.
+- The prefix and the minimum number of digits are stored with the sequence. Numbers longer than the
+  minimum keep all their digits: `KI-9999` is followed by `KI-10000`.
 - Errors are written to `files/_log/knowledgeautonumber.log`.
 
 ## Uninstalling
 
-Uninstalling the plugin deletes all numbers. If you install it again, articles are numbered again
-from `KI-0001`. To keep the numbers, disable the plugin instead of uninstalling it.
+Uninstalling the plugin deletes all numbers and the number format. If you install it again, articles
+are numbered again from `KI-0001`. To keep the numbers, disable the plugin instead of uninstalling it.
 
 ## Translations
 

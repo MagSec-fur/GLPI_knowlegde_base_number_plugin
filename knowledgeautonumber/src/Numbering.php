@@ -9,6 +9,7 @@
 
 namespace GlpiPlugin\Knowledgeautonumber;
 
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 use Toolbox;
@@ -25,14 +26,21 @@ use Toolbox;
  *   only numbered by an explicit job (plugin install/update or the console command),
  *   which continues the sequence and never touches numbers that already exist;
  * - displaying an article or a form never writes anything.
+ *
+ * The format (2-character prefix and minimum number of digits) is stored in the sequence
+ * row. Changing it renames every stored number in the same transaction that holds the
+ * sequence lock, so no article can be numbered with the old format in the meantime.
  */
 final class Numbering
 {
     public const NUMBERS_TABLE  = 'glpi_plugin_knowledgeautonumber_numbers';
     public const SEQUENCE_TABLE = 'glpi_plugin_knowledgeautonumber_sequence';
 
-    public const PREFIX = 'KI-';
-    public const DIGITS = 4;
+    public const DEFAULT_PREFIX = 'KI';
+    public const DEFAULT_DIGITS = 4;
+    public const MIN_DIGITS     = 1;
+    public const MAX_DIGITS     = 6;
+    public const SEPARATOR      = '-';
 
     private const SEQUENCE_ID = 1;
     private const BATCH_SIZE  = 500;
@@ -40,22 +48,189 @@ final class Numbering
 
     /**
      * Format a sequence value as a knowledge item number, e.g. 42 => "KI-0042".
+     *
+     * Uses the configured format unless a prefix and number of digits are given.
      */
-    public static function format(int $number): string
+    public static function format(int $number, ?string $prefix = null, ?int $digits = null): string
     {
-        return self::PREFIX . str_pad((string) $number, self::DIGITS, '0', STR_PAD_LEFT);
+        if ($prefix === null || $digits === null) {
+            $format = self::getFormat();
+            $prefix = $prefix ?? $format['prefix'];
+            $digits = $digits ?? $format['digits'];
+        }
+
+        return $prefix . self::SEPARATOR . str_pad((string) $number, $digits, '0', STR_PAD_LEFT);
     }
 
     /**
-     * Extract the sequence value from a knowledge item number, e.g. "KI-0042" => 42.
-     * Returns null if the value does not use the plugin format.
+     * Extract the sequence value from a knowledge item number, e.g. "CI-0042" => 42.
+     * Any 2-character prefix is accepted. Returns null if the value does not use the
+     * plugin format.
      */
     public static function parse(string $kb_number): ?int
     {
-        if (preg_match('/^' . preg_quote(self::PREFIX, '/') . '(\d+)$/', trim($kb_number), $matches) !== 1) {
+        if (preg_match('/^[A-Z0-9]{2}' . self::SEPARATOR . '(\d+)$/i', trim($kb_number), $matches) !== 1) {
             return null;
         }
         return (int) $matches[1];
+    }
+
+    /**
+     * Current number format.
+     *
+     * @return array{prefix: string, digits: int}
+     */
+    public static function getFormat(): array
+    {
+        global $DB;
+
+        $row = $DB->request([
+            'SELECT' => ['prefix', 'digits'],
+            'FROM'   => self::SEQUENCE_TABLE,
+            'WHERE'  => ['id' => self::SEQUENCE_ID],
+            'LIMIT'  => 1,
+        ])->current();
+
+        return [
+            'prefix' => !empty($row['prefix']) ? (string) $row['prefix'] : self::DEFAULT_PREFIX,
+            'digits' => !empty($row['digits']) ? (int) $row['digits'] : self::DEFAULT_DIGITS,
+        ];
+    }
+
+    /**
+     * Normalize a prefix typed by a user ("ci " => "CI").
+     */
+    public static function normalizePrefix(string $prefix): string
+    {
+        return strtoupper(trim($prefix));
+    }
+
+    /**
+     * Check a number format.
+     *
+     * @throws InvalidArgumentException With a translated message if the format is invalid
+     */
+    public static function validateFormat(string $prefix, int $digits): void
+    {
+        if (preg_match('/^[A-Z0-9]{2}$/', $prefix) !== 1) {
+            throw new InvalidArgumentException(
+                __('The prefix must be exactly 2 letters or digits.', 'knowledgeautonumber')
+            );
+        }
+        if ($digits < self::MIN_DIGITS || $digits > self::MAX_DIGITS) {
+            throw new InvalidArgumentException(sprintf(
+                __('The minimum number of digits must be between %1$d and %2$d.', 'knowledgeautonumber'),
+                self::MIN_DIGITS,
+                self::MAX_DIGITS
+            ));
+        }
+    }
+
+    /**
+     * Change the number format and rename every existing number accordingly,
+     * e.g. "KI-0042" becomes "CI-042". The numeric part of a number never changes.
+     *
+     * Runs in a single transaction that holds the sequence lock: articles created at the
+     * same time wait and are then numbered with the new format.
+     *
+     * @return array{renamed: int, skipped: string[], unchanged: bool}
+     *   renamed: number of renamed article numbers;
+     *   skipped: numbers left as they are because they do not use the plugin format;
+     *   unchanged: true if the requested format is already the current one.
+     *
+     * @throws InvalidArgumentException If the format is invalid
+     */
+    public static function changeFormat(string $prefix, int $digits): array
+    {
+        global $DB;
+
+        $prefix = self::normalizePrefix($prefix);
+        self::validateFormat($prefix, $digits);
+
+        if (self::getFormat() === ['prefix' => $prefix, 'digits' => $digits]) {
+            return ['renamed' => 0, 'skipped' => [], 'unchanged' => true];
+        }
+
+        self::syncSequence(); // make sure the sequence row exists
+
+        $result = self::transactional(function () use ($DB, $prefix, $digits): array {
+            // Updating the sequence row locks it until commit: number allocation waits.
+            $updated = $DB->update(
+                self::SEQUENCE_TABLE,
+                ['prefix' => $prefix, 'digits' => $digits],
+                ['id' => self::SEQUENCE_ID]
+            );
+            if ($updated === false) {
+                throw new RuntimeException('Unable to store the number format: ' . $DB->error());
+            }
+
+            $renamed = 0;
+            $skipped = [];
+            $last_id = 0;
+            do {
+                $rows = [];
+                foreach (
+                    $DB->request([
+                        'SELECT' => ['id', 'kb_number'],
+                        'FROM'   => self::NUMBERS_TABLE,
+                        'WHERE'  => ['id' => ['>', $last_id]],
+                        'ORDER'  => ['id ASC'],
+                        'LIMIT'  => self::BATCH_SIZE,
+                    ]) as $row
+                ) {
+                    $rows[] = $row;
+                }
+
+                foreach ($rows as $row) {
+                    $last_id = (int) $row['id'];
+                    $number  = self::parse((string) $row['kb_number']);
+                    if ($number === null) {
+                        $skipped[] = (string) $row['kb_number'];
+                        continue;
+                    }
+
+                    $kb_number = self::format($number, $prefix, $digits);
+                    if ($kb_number === $row['kb_number']) {
+                        continue;
+                    }
+
+                    $done = $DB->update(self::NUMBERS_TABLE, ['kb_number' => $kb_number], ['id' => $last_id]);
+                    if ($done === false) {
+                        throw new RuntimeException(sprintf(
+                            'Unable to rename %s to %s: %s',
+                            $row['kb_number'],
+                            $kb_number,
+                            $DB->error()
+                        ));
+                    }
+                    $renamed++;
+                }
+            } while (count($rows) === self::BATCH_SIZE);
+
+            return ['renamed' => $renamed, 'skipped' => $skipped, 'unchanged' => false];
+        });
+
+        self::log(sprintf(
+            'Number format changed to %s (minimum %d digits): %d number(s) renamed.%s',
+            self::format(1, $prefix, $digits),
+            $digits,
+            $result['renamed'],
+            count($result['skipped']) > 0 ? ' Not renamed: ' . implode(', ', $result['skipped']) : ''
+        ));
+
+        return $result;
+    }
+
+    /**
+     * Number of articles that have a number.
+     */
+    public static function countNumbers(): int
+    {
+        global $DB;
+
+        $row = $DB->request(['COUNT' => 'cpt', 'FROM' => self::NUMBERS_TABLE])->current();
+
+        return (int) ($row['cpt'] ?? 0);
     }
 
     /**
@@ -89,23 +264,36 @@ final class Numbering
      */
     public static function assign(int $items_id): string
     {
+        return self::assignNumber($items_id)['kb_number'];
+    }
+
+    /**
+     * Same as assign(), also telling whether the number was created by this call.
+     *
+     * @return array{kb_number: string, created: bool}
+     */
+    private static function assignNumber(int $items_id): array
+    {
         global $DB;
 
         if ($items_id <= 0) {
             throw new RuntimeException(sprintf('Invalid knowledge article id "%d".', $items_id));
         }
 
-        return self::transactional(function () use ($DB, $items_id): string {
+        return self::transactional(function () use ($DB, $items_id): array {
+            // Lock the sequence row before looking at the article: concurrent jobs numbering
+            // the same article are serialized, and the second one sees the first one's number.
+            self::lockSequence();
+
             $existing = self::getNumber($items_id);
             if ($existing !== null) {
-                return $existing;
+                return ['kb_number' => $existing, 'created' => false];
             }
 
-            // The sequence row stays locked until the end of the transaction, so concurrent
-            // assignments are serialized. Skip any number that is already used (e.g. the
-            // sequence was edited manually) instead of creating a duplicate.
+            // Skip any number that is already used (e.g. the sequence was edited manually)
+            // instead of creating a duplicate.
             do {
-                $kb_number = self::format(self::nextSequenceValue());
+                $kb_number = self::nextNumber();
             } while (self::isNumberUsed($kb_number));
 
             $result = $DB->insert(self::NUMBERS_TABLE, [
@@ -121,7 +309,7 @@ final class Numbering
                 ));
             }
 
-            return $kb_number;
+            return ['kb_number' => $kb_number, 'created' => true];
         });
     }
 
@@ -244,11 +432,14 @@ final class Numbering
             }
 
             foreach ($ids as $items_id) {
-                $kb_number = self::assign($items_id);
-                $assigned++;
                 $last_id = $items_id;
+                $result  = self::assignNumber($items_id);
+                if (!$result['created']) {
+                    continue; // numbered in the meantime (article creation or another job)
+                }
+                $assigned++;
                 if ($on_assign !== null) {
-                    $on_assign($items_id, $kb_number);
+                    $on_assign($items_id, $result['kb_number']);
                 }
             }
         } while (count($ids) === self::BATCH_SIZE);
@@ -333,6 +524,37 @@ final class Numbering
     public static function log(string $message): void
     {
         Toolbox::logInFile(self::LOG_FILE, $message . "\n", true);
+    }
+
+    /**
+     * Lock the sequence row until the end of the current transaction, without changing it.
+     */
+    private static function lockSequence(): void
+    {
+        global $DB;
+
+        $result = $DB->update(
+            self::SEQUENCE_TABLE,
+            ['last_number' => self::expression($DB->quoteName('last_number'))],
+            ['id' => self::SEQUENCE_ID]
+        );
+        if ($result === false) {
+            throw new RuntimeException('Unable to lock the knowledge article number sequence: ' . $DB->error());
+        }
+    }
+
+    /**
+     * Atomically increment the sequence and return the new number, formatted.
+     *
+     * Must be called inside a transaction: the UPDATE locks the sequence row until commit.
+     * The format is read from that same locked row, so it is always the latest one.
+     */
+    private static function nextNumber(): string
+    {
+        $value  = self::nextSequenceValue();
+        $format = self::getFormat();
+
+        return self::format($value, $format['prefix'], $format['digits']);
     }
 
     /**

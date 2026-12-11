@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "尚未分配"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "安装失败：%s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "前缀必须正好是 2 个字母或数字。"
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "最少位数必须介于 %1$d 和 %2$d 之间。"
+
+msgid "The number format is unchanged."
+msgstr "编号格式未更改。"
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "编号格式已更改为 %1$s。已重命名的文章编号：%2$d。"
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "未重命名，因为它们未使用插件格式：%s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "无法更改编号格式：%s"
+
+msgid "Number format"
+msgstr "编号格式"
+
+msgid "Prefix"
+msgstr "前缀"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "两个字母或数字，例如 KI、CI 或 AF。"
+
+msgid "Minimum number of digits"
+msgstr "最少位数"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "较短的编号会用零补齐。"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Next article number"
+msgstr "下一篇文章编号"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "保存后将重命名所有现有文章的编号（%d 篇）。只有前缀和前导零会改变：编号本身保持不变，新文章将继续该序列。"

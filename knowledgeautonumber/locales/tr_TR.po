@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Knowledge AutoNumber 1.1.0\n"
+"Project-Id-Version: Knowledge AutoNumber 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,3 +19,50 @@ msgstr "Henüz atanmadı"
 #, php-format
 msgid "Installation failed: %s"
 msgstr "Kurulum başarısız oldu: %s"
+
+msgid "The prefix must be exactly 2 letters or digits."
+msgstr "Önek tam olarak 2 harf veya rakamdan oluşmalıdır."
+
+#, php-format
+msgid "The minimum number of digits must be between %1$d and %2$d."
+msgstr "En az basamak sayısı %1$d ile %2$d arasında olmalıdır."
+
+msgid "The number format is unchanged."
+msgstr "Numara biçimi değişmedi."
+
+#, php-format
+msgid "Number format changed to %1$s. Renamed article numbers: %2$d."
+msgstr "Numara biçimi %1$s olarak değiştirildi. Yeniden adlandırılan makale numaraları: %2$d."
+
+#, php-format
+msgid "Not renamed because they do not use the plugin format: %s"
+msgstr "Eklenti biçimini kullanmadıkları için yeniden adlandırılmadı: %s"
+
+#, php-format
+msgid "Unable to change the number format: %s"
+msgstr "Numara biçimi değiştirilemedi: %s"
+
+msgid "Number format"
+msgstr "Numara biçimi"
+
+msgid "Prefix"
+msgstr "Önek"
+
+msgid "Two letters or digits, for example KI, CI or AF."
+msgstr "İki harf veya rakam, örneğin KI, CI veya AF."
+
+msgid "Minimum number of digits"
+msgstr "En az basamak sayısı"
+
+msgid "Shorter numbers are padded with zeros."
+msgstr "Daha kısa numaraların başına sıfır eklenir."
+
+msgid "Preview"
+msgstr "Önizleme"
+
+msgid "Next article number"
+msgstr "Sonraki makale numarası"
+
+#, php-format
+msgid "Saving renames the numbers of all existing articles (%d). Only the prefix and the leading zeros change: the number itself stays the same, and new articles continue the sequence."
+msgstr "Kaydetmek, mevcut tüm makalelerin (%d) numaralarını yeniden adlandırır. Yalnızca önek ve baştaki sıfırlar değişir: numaranın kendisi aynı kalır ve yeni makaleler sırayı sürdürür."
