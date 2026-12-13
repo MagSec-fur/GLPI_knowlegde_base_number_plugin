@@ -10,13 +10,17 @@
 namespace GlpiPlugin\Knowledgeautonumber;
 
 use DBConnection;
+use Migration;
 use RuntimeException;
 
 /**
  * Database schema install / upgrade / uninstall.
  *
- * Only the GLPI database API is used (no DBmysql::query(), which GLPI 11 refuses),
- * and the plugin never alters GLPI core tables.
+ * Changes to existing tables go through GLPI's Migration helpers (addField, addKey,
+ * dropForeignKeyContraint, dropTable), which keep the schema consistent across GLPI
+ * versions. GLPI has no helper to create a table, so the two CREATE TABLE statements are
+ * run with DBmysql::doQuery(), as GLPI documents for plugins; they use GLPI's default
+ * charset, collation and key sign. The plugin never alters GLPI core tables.
  */
 final class Schema
 {
@@ -29,18 +33,19 @@ final class Schema
     {
         global $DB;
 
-        $charset   = DBConnection::getDefaultCharset();
-        $collation = DBConnection::getDefaultCollation();
+        $migration = new Migration(PLUGIN_KNOWLEDGEAUTONUMBER_VERSION);
         $sign      = DBConnection::getDefaultPrimaryKeySignOption();
-        $options   = "ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC";
+        $options   = sprintf(
+            'ENGINE=InnoDB DEFAULT CHARSET=%s COLLATE=%s ROW_FORMAT=DYNAMIC',
+            DBConnection::getDefaultCharset(),
+            DBConnection::getDefaultCollation()
+        );
 
-        $format_columns = [
-            'prefix' => sprintf("varchar(2) NOT NULL DEFAULT '%s'", Numbering::DEFAULT_PREFIX),
-            'digits' => sprintf('tinyint unsigned NOT NULL DEFAULT %d', Numbering::DEFAULT_DIGITS),
-        ];
+        $prefix_column = sprintf("varchar(2) NOT NULL DEFAULT '%s'", Numbering::DEFAULT_PREFIX);
+        $digits_column = sprintf('tinyint unsigned NOT NULL DEFAULT %d', Numbering::DEFAULT_DIGITS);
 
         if (!$DB->tableExists(Numbering::SEQUENCE_TABLE)) {
-            self::query(sprintf(
+            self::createTable(sprintf(
                 'CREATE TABLE `%s` (
                     `id` int %s NOT NULL,
                     `last_number` int unsigned NOT NULL DEFAULT 0,
@@ -50,26 +55,19 @@ final class Schema
                 ) %s',
                 Numbering::SEQUENCE_TABLE,
                 $sign,
-                $format_columns['prefix'],
-                $format_columns['digits'],
+                $prefix_column,
+                $digits_column,
                 $options
             ));
         } else {
-            // Added in 1.2.0: configurable number format. Existing numbers use the defaults (KI, 4 digits).
-            foreach ($format_columns as $column => $definition) {
-                if (!$DB->fieldExists(Numbering::SEQUENCE_TABLE, $column, false)) {
-                    self::query(sprintf(
-                        'ALTER TABLE `%s` ADD `%s` %s',
-                        Numbering::SEQUENCE_TABLE,
-                        $column,
-                        $definition
-                    ));
-                }
-            }
+            // 1.2.0: configurable number format. Existing numbers use the defaults (KI, 4 digits).
+            // addField() does nothing when the column already exists.
+            $migration->addField(Numbering::SEQUENCE_TABLE, 'prefix', $prefix_column, ['after' => 'last_number']);
+            $migration->addField(Numbering::SEQUENCE_TABLE, 'digits', $digits_column, ['after' => 'prefix']);
         }
 
         if (!$DB->tableExists(Numbering::NUMBERS_TABLE)) {
-            self::query(sprintf(
+            self::createTable(sprintf(
                 'CREATE TABLE `%s` (
                     `id` int %s NOT NULL AUTO_INCREMENT,
                     `item_id` int %s NOT NULL,
@@ -84,8 +82,10 @@ final class Schema
                 $options
             ));
         } else {
-            self::upgradeNumbersTable();
+            self::upgradeNumbersTable($migration);
         }
+
+        $migration->executeMigration();
 
         Numbering::syncSequence();
     }
@@ -97,11 +97,9 @@ final class Schema
     {
         global $DB;
 
-        foreach ([Numbering::NUMBERS_TABLE, Numbering::SEQUENCE_TABLE] as $table) {
-            if ($DB->tableExists($table)) {
-                self::query(sprintf('DROP TABLE `%s`', $table));
-            }
-        }
+        $migration = new Migration(PLUGIN_KNOWLEDGEAUTONUMBER_VERSION);
+        $migration->dropTable(Numbering::NUMBERS_TABLE);
+        $migration->dropTable(Numbering::SEQUENCE_TABLE); // dropTable() runs immediately
 
         $DB->delete('glpi_displaypreferences', [
             'itemtype' => 'KnowbaseItem',
@@ -112,7 +110,7 @@ final class Schema
     /**
      * Upgrade a numbers table created by plugin versions <= 1.0.19.
      */
-    private static function upgradeNumbersTable(): void
+    private static function upgradeNumbersTable(Migration $migration): void
     {
         global $DB;
 
@@ -128,26 +126,15 @@ final class Schema
                 'TABLE_NAME'        => Numbering::NUMBERS_TABLE,
             ],
         ]);
-        $constraint_names = [];
         foreach ($constraints as $constraint) {
-            $constraint_names[] = $constraint['CONSTRAINT_NAME'];
-        }
-        foreach ($constraint_names as $constraint_name) {
-            self::query(sprintf(
-                'ALTER TABLE `%s` DROP FOREIGN KEY `%s`',
-                Numbering::NUMBERS_TABLE,
-                str_replace('`', '``', $constraint_name)
-            ));
+            $migration->dropForeignKeyContraint(Numbering::NUMBERS_TABLE, $constraint['CONSTRAINT_NAME']);
         }
 
         // Let the database guarantee that a number is never used twice.
         if (!self::indexExists(Numbering::NUMBERS_TABLE, 'kb_number')) {
             $duplicates = self::findDuplicateNumbers();
             if (count($duplicates) === 0) {
-                self::query(sprintf(
-                    'ALTER TABLE `%s` ADD UNIQUE KEY `kb_number` (`kb_number`)',
-                    Numbering::NUMBERS_TABLE
-                ));
+                $migration->addKey(Numbering::NUMBERS_TABLE, 'kb_number', 'kb_number', 'UNIQUE');
             } else {
                 Numbering::log(sprintf(
                     'Unique index on numbers not created: these numbers are used by several articles: %s',
@@ -194,17 +181,15 @@ final class Schema
     }
 
     /**
-     * Run a schema (DDL) statement.
-     *
-     * GLPI 11 forbids DBmysql::query(); DBmysql::doQuery() exists since GLPI 10.0.
+     * Run a CREATE TABLE statement. GLPI 11 refuses DBmysql::query(); doQuery() exists since GLPI 10.0.
      */
-    private static function query(string $sql): void
+    private static function createTable(string $sql): void
     {
         global $DB;
 
         $result = method_exists($DB, 'doQuery') ? $DB->doQuery($sql) : $DB->query($sql);
         if ($result === false) {
-            throw new RuntimeException(sprintf('SQL error: %s in "%s"', $DB->error(), $sql));
+            throw new RuntimeException(sprintf('Unable to create a table: %s', $DB->error()));
         }
     }
 }

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.1
+
+### Security
+
+- Article numbers can no longer be created, changed, deleted or listed through GLPI's generic item
+  routes (for example `/plugins/knowledgeautonumber/front/number.form.php` on GLPI 11), forms, massive
+  actions or API. Before, any user with the knowledge base update, create or purge right could rewrite or
+  delete the number of an article they cannot see, or insert rows claiming arbitrary numbers, and users
+  with only the read right could list the numbers of every article. Numbers are now written only by the
+  plugin itself, and a number is visible only to users who can see its article.
+
+### Changed
+
+- Content-Security-Policy: the settings page script now carries GLPI's CSP nonce, and the plugin declares
+  itself CSP compliant (`'csp_compliant' => true`), so GLPI versions that enforce a CSP keep it enabled
+  while the plugin is active.
+- Install and upgrade use GLPI's Migration helpers for every change to an existing table.
+
 ## 1.2.0
 
 ### Added

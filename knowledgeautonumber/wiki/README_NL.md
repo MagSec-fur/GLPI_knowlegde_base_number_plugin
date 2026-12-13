@@ -24,7 +24,7 @@ Gemaakt door Destiny_fur van MagSec.
 
 | Plugin | GLPI              | PHP                                            |
 |--------|-------------------|------------------------------------------------|
-| 1.2.0  | 10.0.x en 11.0.x  | de versie die je GLPI vereist (7.4+ / 8.2+)    |
+| 1.2.1  | 10.0.x en 11.0.x  | de versie die je GLPI vereist (7.4+ / 8.2+)    |
 
 ## Installatie
 

@@ -81,6 +81,8 @@ TemplateRenderer::getInstance()->display('@knowledgeautonumber/config.html.twig'
     'next_value'  => $next,
     'next_number' => Numbering::format($next),
     'count'       => Numbering::countNumbers(),
+    // Html::scriptBlock() adds GLPI's CSP nonce on GLPI versions that enforce a CSP.
+    'preview_script' => Html::scriptBlock((string) file_get_contents(__DIR__ . '/../js/config.js')),
 ]);
 
 Html::footer();

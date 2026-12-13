@@ -9,7 +9,7 @@
  * @link    https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin
  */
 
-define('PLUGIN_KNOWLEDGEAUTONUMBER_VERSION', '1.2.0');
+define('PLUGIN_KNOWLEDGEAUTONUMBER_VERSION', '1.2.1');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_KNOWLEDGEAUTONUMBER_MIN_GLPI_VERSION', '10.0.0');
@@ -32,6 +32,9 @@ function plugin_version_knowledgeautonumber()
         'author'       => 'Destiny_fur from MagSec',
         'license'      => 'GPLv3',
         'homepage'     => 'https://github.com/MagSec-fur/GLPI_knowlegde_base_number_plugin',
+        // Every script the plugin prints carries GLPI's CSP nonce (see front/config.form.php),
+        // so GLPI can keep its Content-Security-Policy enforced while the plugin is active.
+        'csp_compliant' => true,
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_KNOWLEDGEAUTONUMBER_MIN_GLPI_VERSION,

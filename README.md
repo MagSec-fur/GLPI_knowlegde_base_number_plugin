@@ -24,7 +24,7 @@ Made by Destiny_fur from MagSec.
 
 | Plugin | GLPI                 | PHP                                              |
 |--------|----------------------|--------------------------------------------------|
-| 1.2.0  | 10.0.x and 11.0.x    | the version required by your GLPI (7.4+ / 8.2+)  |
+| 1.2.1  | 10.0.x and 11.0.x    | the version required by your GLPI (7.4+ / 8.2+)  |
 
 ## Installation
 
