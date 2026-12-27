@@ -12,12 +12,16 @@
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Knowledgeautonumber\Numbering;
 
-// Bootstraps GLPI 10. On GLPI 11 the kernel is already booted and this file is a no-op shim.
+// Bootstraps GLPI 10. On GLPI 11+ the kernel is already booted and this file is a no-op shim.
 include('../../../inc/includes.php');
 
 Session::checkRight('config', UPDATE);
 
 if (!Plugin::isPluginActive('knowledgeautonumber')) {
+    // Html::displayNotFoundError() was removed in GLPI 12.
+    if (class_exists(\Glpi\Exception\Http\NotFoundHttpException::class)) {
+        throw new \Glpi\Exception\Http\NotFoundHttpException();
+    }
     Html::displayNotFoundError();
 }
 
@@ -83,6 +87,8 @@ TemplateRenderer::getInstance()->display('@knowledgeautonumber/config.html.twig'
     'count'       => Numbering::countNumbers(),
     // Html::scriptBlock() adds GLPI's CSP nonce on GLPI versions that enforce a CSP.
     'preview_script' => Html::scriptBlock((string) file_get_contents(__DIR__ . '/../js/config.js')),
+    // GLPI 12 no longer uses token-based CSRF; keep the field for GLPI 10/11.
+    'with_csrf'      => version_compare(GLPI_VERSION, '12.0.0', '<'),
 ]);
 
 Html::footer();

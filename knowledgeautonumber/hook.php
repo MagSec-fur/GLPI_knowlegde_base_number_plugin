@@ -104,7 +104,7 @@ function plugin_knowledgeautonumber_item_purge($item)
 }
 
 /**
- * `post_item_form` hook: show the number in the knowledge article form.
+ * `post_item_form` hook: show the number in the knowledge article form (GLPI < 12).
  *
  * Read-only: this hook is called for every form of every item type and must never
  * write to the database.
@@ -120,6 +120,54 @@ function plugin_knowledgeautonumber_post_item_form($params)
         return;
     }
 
+    plugin_knowledgeautonumber_display_number_field($item);
+}
+
+/**
+ * `pre_show_item` hook: show the number above a new-article screen (GLPI 12+).
+ *
+ * On GLPI 12, new articles use KnowbaseItem$main → showForm() → showFull(), which
+ * never renders the classic form hooks. This hook runs just before that.
+ *
+ * @param array $params ['item' => CommonGLPI, 'options' => array]
+ *
+ * @return void
+ */
+function plugin_knowledgeautonumber_pre_show_item($params)
+{
+    $item = $params['item'] ?? null;
+    if (!($item instanceof KnowbaseItem)) {
+        return;
+    }
+
+    // New-article screen: there is no classic form field row on GLPI 12.
+    if ($item->isNewItem()) {
+        TemplateRenderer::getInstance()->display('@knowledgeautonumber/article_number.html.twig', [
+            'kb_number' => null,
+            'is_new'    => true,
+        ]);
+        return;
+    }
+
+    $kb_number = Numbering::getNumber((int) $item->getID());
+    if ($kb_number === null) {
+        return;
+    }
+
+    TemplateRenderer::getInstance()->display('@knowledgeautonumber/article_number.html.twig', [
+        'kb_number' => $kb_number,
+    ]);
+}
+
+/**
+ * Render the read-only "Knowledge Item Number" field for a knowledge article.
+ *
+ * @param KnowbaseItem $item
+ *
+ * @return void
+ */
+function plugin_knowledgeautonumber_display_number_field(KnowbaseItem $item)
+{
     $kb_number = $item->isNewItem() ? null : Numbering::getNumber((int) $item->getID());
 
     TemplateRenderer::getInstance()->display('@knowledgeautonumber/form_field.html.twig', [
@@ -132,6 +180,8 @@ function plugin_knowledgeautonumber_post_item_form($params)
  * `pre_show_tab` hook: show the number above the article content.
  *
  * Read-only, like plugin_knowledgeautonumber_post_item_form().
+ * On GLPI 12 this is the supported way to show the number on an existing article:
+ * the rewritten KB UI is still loaded as the KnowbaseItem$1 tab.
  *
  * @param array $params ['item' => CommonGLPI, 'options' => ['itemtype' => string, 'tabnum' => int]]
  *

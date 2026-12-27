@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- GLPI 12.0 support (tested against 12.0.3). GLPI 10.0 and 11.0 remain supported.
+- On GLPI 12, the knowledge item number is shown via the `pre_show_tab` /
+  `pre_show_item` hooks that still wrap the rewritten knowledge base article UI
+  (`KnowbaseItem::showFull()` / `pages/tools/kb/article.html.twig`). A small
+  JavaScript fallback (`js/article_number.js` + `front/number.php`) also injects
+  the number when an article is loaded through `/Knowbase/.../Full` without the
+  tab hooks (for example the ITIL knowledge base search). The classic
+  `post_item_form` hook is kept for GLPI 10/11 only, because GLPI 12 no longer
+  renders a classic KnowbaseItem form.
+
+### Changed
+
+- Declared GLPI compatibility is now 10.0.x through 12.0.x
+  (`PLUGIN_KNOWLEDGEAUTONUMBER_MAX_GLPI_VERSION` = `12.0.99`).
+- The GLPI 12 knowledge base root article (`Home`) is not numbered. Articles
+  created from former knowledge base categories during a GLPI 12 upgrade are
+  numbered like any other article. Existing numbers in the plugin tables are
+  never changed on upgrade.
+- Settings page: replace removed `Html::displayNotFoundError()` with
+  `NotFoundHttpException` on GLPI 12, and omit the CSRF hidden field on GLPI 12
+  (token-based CSRF was removed; GLPI 10/11 still get the field).
+
 ## 1.2.1
 
 ### Security

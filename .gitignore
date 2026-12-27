@@ -1,2 +1,3 @@
 /dist/
+/.glpi-test/
 __pycache__/
