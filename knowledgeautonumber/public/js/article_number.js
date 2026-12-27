@@ -2,9 +2,13 @@
  * Knowledge AutoNumber - GLPI 12 display fallback.
  *
  * The rewritten knowledge base article UI (showFull / article.html.twig) has no
- * plugin template hooks. The PHP pre_show_tab hook covers the normal form page.
- * This script covers AJAX loads of /Knowbase/KnowbaseItem/{id}/Full (for example
- * from the ITIL knowledge base search), where the tab hooks do not run.
+ * plugin template hooks. The PHP pre_show_tab hook covers the normal form page
+ * and renders a badge above [data-glpi-knowbase-article]. This script covers
+ * AJAX loads of /Knowbase/KnowbaseItem/{id}/Full (for example from the ITIL
+ * knowledge base search), where the tab hooks do not run.
+ *
+ * Do not inject a second badge when pre_show_tab (or an earlier inject) already
+ * showed one for the same article in the surrounding tab pane / document.
  */
 (function () {
     'use strict';
@@ -22,6 +26,38 @@
         }
         var base = (typeof CFG_GLPI !== 'undefined' && CFG_GLPI.root_doc) ? CFG_GLPI.root_doc : '';
         return base + '/plugins/knowledgeautonumber';
+    }
+
+    /**
+     * Scope in which a server-rendered badge for this article may already exist:
+     * the closest tab pane, else the document.
+     */
+    function badgeScope(article) {
+        return (article && article.closest && article.closest('.tab-pane, [data-glpi-tab-content], .tab-content'))
+            || document;
+    }
+
+    /**
+     * True if a Knowledge Item Number badge is already visible for this article
+     * (including the pre_show_tab output that sits outside the article element).
+     *
+     * @param {Element} article
+     * @param {string} [kbNumber] When known (after fetch), require this value.
+     */
+    function hasExistingBadge(article, kbNumber) {
+        var scope = badgeScope(article);
+        var nodes = scope.querySelectorAll('.plugin-knowledgeautonumber [data-kb-number]');
+        for (var i = 0; i < nodes.length; i++) {
+            var value = (nodes[i].getAttribute('data-kb-number') || '').trim();
+            // Skip empty placeholders ("Automatically generated after saving").
+            if (value === '') {
+                continue;
+            }
+            if (!kbNumber || value === kbNumber) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function buildBadge(label, number) {
@@ -44,12 +80,12 @@
     }
 
     function inject(article) {
-        if (!article || article.querySelector('[' + ATTR + ']') || article.querySelector('.plugin-knowledgeautonumber')) {
+        if (!article) {
             return;
         }
 
         var id = article.getAttribute('data-glpi-kb-item-id');
-        if (!id) {
+        if (!id || hasExistingBadge(article)) {
             return;
         }
 
@@ -65,7 +101,7 @@
             if (!data || !data.kb_number) {
                 return;
             }
-            if (article.querySelector('[' + ATTR + ']') || article.querySelector('.plugin-knowledgeautonumber')) {
+            if (hasExistingBadge(article, data.kb_number)) {
                 return;
             }
             var content = article.querySelector('[data-glpi-knowbase-article-content]') || article;

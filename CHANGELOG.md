@@ -15,6 +15,10 @@
   only static tree GLPI 11/12 expose under `/plugins/knowledgeautonumber/...`.
 - Avoid including obsolete `inc/includes.php` when the GLPI kernel is already booted
   (`front/config.form.php`, `front/number.php`).
+- GLPI 12: do not show the knowledge item number twice on the article form page. The
+  `article_number.js` fallback now skips injection when `pre_show_tab` already rendered a
+  badge in the same tab pane, while still injecting on bare `/Full` loads.
+- Replace the marketplace `pics/icon.png` (it was a 2000×2000 JPEG) with a real 128×128 PNG.
 - On GLPI 12, the knowledge item number is shown via the `pre_show_tab` /
   `pre_show_item` hooks that still wrap the rewritten knowledge base article UI
   (`KnowbaseItem::showFull()` / `pages/tools/kb/article.html.twig`). A small
