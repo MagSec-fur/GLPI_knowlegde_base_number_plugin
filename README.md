@@ -22,9 +22,10 @@ Made by Destiny_fur from MagSec.
 
 ## Requirements
 
-| Plugin | GLPI                 | PHP                                              |
-|--------|----------------------|--------------------------------------------------|
-| 1.2.1  | 10.0.x and 11.0.x    | the version required by your GLPI (7.4+ / 8.2+)  |
+| Plugin | GLPI                        | PHP                                              |
+|--------|-----------------------------|--------------------------------------------------|
+| 1.3.0  | 10.0.x, 11.0.x and 12.0.x   | the version required by your GLPI (7.4+ / 8.2+)  |
+| 1.2.1  | 10.0.x and 11.0.x           | the version required by your GLPI (7.4+ / 8.2+)  |
 
 ## Installation
 
@@ -82,9 +83,11 @@ can be deleted after the update.
 ## Usage
 
 - Create a knowledge base article: it gets the next number when it is saved.
-- The number is shown above the article content, and in the **Edit** tab as a read-only
-  "Knowledge Item Number" field.
+- The number is shown above the article content. On GLPI 10/11 it is also shown in the
+  **Edit** tab as a read-only "Knowledge Item Number" field. On GLPI 12 the knowledge
+  base UI is a single view/edit screen, and the number appears above that article.
 - Search for an article by number with the "Knowledge Item Number" search criterion.
+- On GLPI 12, the knowledge base root article (`Home`) is not numbered.
 
 ## Changing the number format
 

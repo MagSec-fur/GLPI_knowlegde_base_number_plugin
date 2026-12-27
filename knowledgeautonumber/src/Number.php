@@ -10,7 +10,9 @@
 namespace GlpiPlugin\Knowledgeautonumber;
 
 use CommonDBTM;
+use CommonGLPI;
 use KnowbaseItem;
+use ReflectionProperty;
 
 /**
  * Number of a knowledge article (table `glpi_plugin_knowledgeautonumber_numbers`).
@@ -23,11 +25,12 @@ use KnowbaseItem;
  * The numbers are shown with the knowledge articles themselves (and in the knowledge base
  * search column), which apply the article visibility rules; there is no list or form of
  * numbers on their own, since GLPI's generic list would show the numbers of every article.
+ *
+ * `$rightname` must match the parent declaration: typed (`string`) since GLPI 12, untyped
+ * on GLPI 10/11. PHP forbids mixing those, so the class is defined in a version-aware branch.
  */
-class Number extends CommonDBTM
+trait NumberBehavior
 {
-    public static $rightname = 'knowbase';
-
     public static function getTypeName($nb = 0)
     {
         return __('Knowledge Item Number', 'knowledgeautonumber');
@@ -87,5 +90,23 @@ class Number extends CommonDBTM
     public function canPurgeItem(): bool
     {
         return false;
+    }
+}
+
+if ((new ReflectionProperty(CommonGLPI::class, 'rightname'))->hasType()) {
+    // GLPI >= 12.0: CommonGLPI::$rightname is `public static string`.
+    class Number extends CommonDBTM
+    {
+        use NumberBehavior;
+
+        public static string $rightname = 'knowbase';
+    }
+} else {
+    // GLPI 10 / 11: CommonGLPI::$rightname is untyped; a typed child is a compile error.
+    class Number extends CommonDBTM
+    {
+        use NumberBehavior;
+
+        public static $rightname = 'knowbase';
     }
 }

@@ -10,6 +10,7 @@
 namespace GlpiPlugin\Knowledgeautonumber;
 
 use InvalidArgumentException;
+use KnowbaseItem;
 use RuntimeException;
 use Throwable;
 use Toolbox;
@@ -333,11 +334,29 @@ final class Numbering
      * A brand new article cannot legitimately have a number yet, so any row already stored
      * for its id belongs to a purged article whose id was reused by the database (possible
      * if it was purged while the plugin was disabled): drop it before numbering.
+     *
+     * The GLPI 12 knowledge base root article (Home) is not numbered: it is a system
+     * container, not a user article. Migrated former categories become regular articles
+     * and do receive numbers.
      */
     public static function assignToNewItem(int $items_id): string
     {
+        if (self::isExcludedFromNumbering($items_id)) {
+            return '';
+        }
+
         self::forget($items_id);
         return self::assign($items_id);
+    }
+
+    /**
+     * Whether this KnowbaseItem must not receive a number (GLPI 12 root article).
+     */
+    public static function isExcludedFromNumbering(int $items_id): bool
+    {
+        return $items_id > 0
+            && method_exists(KnowbaseItem::class, 'isRootId')
+            && KnowbaseItem::isRootId($items_id);
     }
 
     /**
@@ -386,7 +405,7 @@ final class Numbering
             'COUNT'     => 'cpt',
             'FROM'      => 'glpi_knowbaseitems',
             'LEFT JOIN' => self::missingNumberJoin(),
-            'WHERE'     => [self::NUMBERS_TABLE . '.item_id' => null],
+            'WHERE'     => self::missingNumberCriteria(),
         ])->current();
 
         return (int) ($row['cpt'] ?? 0);
@@ -418,10 +437,9 @@ final class Numbering
                 'SELECT'    => ['glpi_knowbaseitems.id'],
                 'FROM'      => 'glpi_knowbaseitems',
                 'LEFT JOIN' => self::missingNumberJoin(),
-                'WHERE'     => [
-                    self::NUMBERS_TABLE . '.item_id' => null,
-                    'glpi_knowbaseitems.id'          => ['>', $last_id],
-                ],
+                'WHERE'     => array_merge(self::missingNumberCriteria(), [
+                    'glpi_knowbaseitems.id' => ['>', $last_id],
+                ]),
                 'ORDER'     => ['glpi_knowbaseitems.id ASC'],
                 'LIMIT'     => self::BATCH_SIZE,
             ]);
@@ -433,7 +451,10 @@ final class Numbering
 
             foreach ($ids as $items_id) {
                 $last_id = $items_id;
-                $result  = self::assignNumber($items_id);
+                if (self::isExcludedFromNumbering($items_id)) {
+                    continue;
+                }
+                $result = self::assignNumber($items_id);
                 if (!$result['created']) {
                     continue; // numbered in the meantime (article creation or another job)
                 }
@@ -609,6 +630,27 @@ final class Numbering
                 ],
             ],
         ];
+    }
+
+    /**
+     * Criteria for articles that should receive a number but do not have one yet.
+     *
+     * Excludes the GLPI 12 root knowledge base article when it is configured.
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function missingNumberCriteria(): array
+    {
+        global $CFG_GLPI;
+
+        $where = [self::NUMBERS_TABLE . '.item_id' => null];
+
+        $root_id = (int) ($CFG_GLPI['root_knowbaseitems_id'] ?? 0);
+        if ($root_id > 0) {
+            $where[] = ['NOT' => ['glpi_knowbaseitems.id' => $root_id]];
+        }
+
+        return $where;
     }
 
     /**

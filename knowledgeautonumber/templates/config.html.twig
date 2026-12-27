@@ -65,8 +65,10 @@
             </button>
         </div>
     </div>
-    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+    {% if with_csrf %}
+        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+    {% endif %}
 </form>
 
-{# Preview script (js/config.js), printed with GLPI's CSP nonce when there is one #}
+{# Preview script (public/js/config.js), printed with GLPI's CSP nonce when there is one #}
 {{ preview_script|raw }}

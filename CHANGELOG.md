@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- GLPI 12.0 support (tested against 12.0.3). GLPI 10.0 and 11.0 remain supported.
+
+### Fixed
+
+- GLPI 12: type `Number::$rightname` as `string` to match `CommonGLPI` (avoids a compile
+  error and HTTP 500 on the knowledge base list / search). The declaration stays untyped
+  on GLPI 10/11, where the parent property is untyped.
+- GLPI 12: serve JS and images from `public/` (`public/js/`, `public/pics/`), which is the
+  only static tree GLPI 11/12 expose under `/plugins/knowledgeautonumber/...`.
+- Avoid including obsolete `inc/includes.php` when the GLPI kernel is already booted
+  (`front/config.form.php`, `front/number.php`).
+- GLPI 12: do not show the knowledge item number twice on the article form page. The
+  `article_number.js` fallback now skips injection when `pre_show_tab` already rendered a
+  badge in the same tab pane, while still injecting on bare `/Full` loads.
+- Replace the marketplace `pics/icon.png` (it was a 2000×2000 JPEG) with a real 128×128 PNG.
+- On GLPI 12, the knowledge item number is shown via the `pre_show_tab` /
+  `pre_show_item` hooks that still wrap the rewritten knowledge base article UI
+  (`KnowbaseItem::showFull()` / `pages/tools/kb/article.html.twig`). A small
+  JavaScript fallback (`js/article_number.js` + `front/number.php`) also injects
+  the number when an article is loaded through `/Knowbase/.../Full` without the
+  tab hooks (for example the ITIL knowledge base search). The classic
+  `post_item_form` hook is kept for GLPI 10/11 only, because GLPI 12 no longer
+  renders a classic KnowbaseItem form.
+
+### Changed
+
+- Declared GLPI compatibility is now 10.0.x through 12.0.x
+  (`PLUGIN_KNOWLEDGEAUTONUMBER_MAX_GLPI_VERSION` = `12.0.99`).
+- The GLPI 12 knowledge base root article (`Home`) is not numbered. Articles
+  created from former knowledge base categories during a GLPI 12 upgrade are
+  numbered like any other article. Existing numbers in the plugin tables are
+  never changed on upgrade.
+- Settings page: replace removed `Html::displayNotFoundError()` with
+  `NotFoundHttpException` on GLPI 12, and omit the CSRF hidden field on GLPI 12
+  (token-based CSRF was removed; GLPI 10/11 still get the field).
+
 ## 1.2.1
 
 ### Security

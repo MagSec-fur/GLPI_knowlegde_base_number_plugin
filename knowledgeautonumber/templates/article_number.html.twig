@@ -1,8 +1,15 @@
 {#
  # Knowledge AutoNumber - GLPI plugin
  # Number shown above the content of a knowledge article.
+ # On GLPI 12 this is also used for the new-article screen (kb_number null).
  #}
-<div class="plugin-knowledgeautonumber d-flex align-items-center gap-2 mb-2">
+<div class="plugin-knowledgeautonumber d-flex align-items-center gap-2 mb-2 px-4 pt-2">
     <span class="text-muted">{{ __('Knowledge Item Number', 'knowledgeautonumber') }}</span>
-    <span class="badge bg-blue text-white fs-4 user-select-all" data-kb-number="{{ kb_number }}">{{ kb_number }}</span>
+    {% if kb_number is not null %}
+        <span class="badge bg-blue text-white fs-4 user-select-all" data-kb-number="{{ kb_number }}">{{ kb_number }}</span>
+    {% else %}
+        <span class="text-muted fst-italic" data-kb-number="">
+            {{ is_new|default(false) ? __('Automatically generated after saving', 'knowledgeautonumber') : __('Not assigned yet', 'knowledgeautonumber') }}
+        </span>
+    {% endif %}
 </div>
