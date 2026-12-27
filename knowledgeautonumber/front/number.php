@@ -13,7 +13,11 @@
 
 use GlpiPlugin\Knowledgeautonumber\Numbering;
 
-include('../../../inc/includes.php');
+// GLPI 11+/12: the kernel is already booted when this legacy front script runs.
+// GLPI 10 still needs the classic includes bootstrap when GLPI_ROOT is unset.
+if (!defined('GLPI_ROOT')) {
+    include dirname(__DIR__, 3) . '/inc/includes.php';
+}
 
 header('Content-Type: application/json; charset=UTF-8');
 

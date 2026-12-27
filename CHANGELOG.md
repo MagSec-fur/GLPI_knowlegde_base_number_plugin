@@ -5,6 +5,16 @@
 ### Added
 
 - GLPI 12.0 support (tested against 12.0.3). GLPI 10.0 and 11.0 remain supported.
+
+### Fixed
+
+- GLPI 12: type `Number::$rightname` as `string` to match `CommonGLPI` (avoids a compile
+  error and HTTP 500 on the knowledge base list / search). The declaration stays untyped
+  on GLPI 10/11, where the parent property is untyped.
+- GLPI 12: serve JS and images from `public/` (`public/js/`, `public/pics/`), which is the
+  only static tree GLPI 11/12 expose under `/plugins/knowledgeautonumber/...`.
+- Avoid including obsolete `inc/includes.php` when the GLPI kernel is already booted
+  (`front/config.form.php`, `front/number.php`).
 - On GLPI 12, the knowledge item number is shown via the `pre_show_tab` /
   `pre_show_item` hooks that still wrap the rewritten knowledge base article UI
   (`KnowbaseItem::showFull()` / `pages/tools/kb/article.html.twig`). A small
